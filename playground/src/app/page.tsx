@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   PATH_DESCRIPTIONS,
   PATH_NAMES,
@@ -287,6 +287,79 @@ const SYMPTOMS = [
   { id: "suppressed_anger", label: "غضب مكبوت" },
 ] as const;
 
+const VALID_SYMPTOM_IDS = new Set<string>(SYMPTOMS.map((item) => item.id));
+
+const SOURCE_LABELS: Record<string, string> = {
+  dawayir: "دواير",
+  taqa: "طاقة",
+  ai: "الرحّالة AI",
+  rawaq: "رواق",
+  session: "SessionOS",
+  night: "Night Closure",
+  atmosfera: "Atmosfera",
+};
+
+const ECOSYSTEM_LINKS = [
+  { label: "دواير", href: "https://dawayir.alrehla.app/" },
+  { label: "طاقة", href: "https://taqa.alrehla.app/" },
+  { label: "Night Closure", href: "https://night.alrehla.app/" },
+  { label: "SessionOS", href: "https://session.alrehla.app/" },
+  { label: "Atmosfera", href: "https://atmosfera.alrehla.app/" },
+  { label: "الرحّالة AI", href: "https://ai.alrehla.app/" },
+  { label: "رواق", href: "https://rawaq.alrehla.app/" },
+  { label: "مركز الرحلة", href: "https://alrehla.app/#hub" },
+] as const;
+
+function getNextStepHandoff(pathId: PathId): {
+  title: string;
+  description: string;
+  primary: { label: string; href: string };
+  secondary: { label: string; href: string };
+} {
+  if (pathId === "path_sos" || pathId === "path_protection") {
+    return {
+      title: "الخطوة التالية في المنظومة",
+      description: "لأن المسار ده حساس ومحتاج حماية حدود أو تدخل أسرع، تقدر تصعّد الحالة لجلسة 1:1 أو تراجع خريطة علاقاتك.",
+      primary: {
+        label: "تصعيد لجلسة 1:1 في SessionOS ↗",
+        href: `https://session.alrehla.app/sessions/intake?from=masarat&path=${pathId}`,
+      },
+      secondary: {
+        label: "خريطة علاقاتك في دواير ↗",
+        href: "https://dawayir.alrehla.app/?from=masarat",
+      },
+    };
+  }
+
+  if (pathId === "path_detox") {
+    return {
+      title: "الخطوة التالية في المنظومة",
+      description: "لمسار الصيام الشعوري وتقليل الضغط الليلي، ابدأ ببروتوكول عملي هادي أو قِس مؤشر استنزافك.",
+      primary: {
+        label: "بروتوكول إغلاق اليوم (Night Closure) ↗",
+        href: "https://night.alrehla.app/?from=masarat&path=path_detox",
+      },
+      secondary: {
+        label: "قِس استنزافك في طاقة ↗",
+        href: "https://taqa.alrehla.app/?from=masarat",
+      },
+    };
+  }
+
+  return {
+    title: "الخطوة التالية في المنظومة",
+    description: "استمر في بناء الحدود ومتابعة تقدم العلاقة على الخريطة أو استشر الرحّالة AI لتحديد خطوتك الجاية.",
+    primary: {
+      label: "تابع خريطة علاقاتك في دواير ↗",
+      href: `https://dawayir.alrehla.app/?from=masarat&path=${pathId}`,
+    },
+    secondary: {
+      label: "اسأل الرحّالة AI ↗",
+      href: "https://ai.alrehla.app/?from=masarat",
+    },
+  };
+}
+
 function splitSituations(text: string): string[] {
   return text
     .split(/\r?\n/)
@@ -393,6 +466,45 @@ export default function MasaratPlayground() {
   const [whatsAppError, setWhatsAppError] = useState("");
   const [whatsAppStatus, setWhatsAppStatus] = useState("");
   const [serverResult, setServerResult] = useState<InferenceApiData | null>(null);
+  const [sourcePlatform, setSourcePlatform] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const nextPerson = params.get("person")?.trim();
+    const nextZone = params.get("zone")?.trim();
+    const nextContact = params.get("contact")?.trim();
+    const nextSymptomsRaw = params.get("symptoms");
+    const nextSos = params.get("sos")?.trim().toLowerCase();
+    const nextFrom = params.get("from")?.trim().toLowerCase();
+
+    if (nextPerson) {
+      setPersonLabel(nextPerson);
+    }
+    if (nextZone === "red" || nextZone === "yellow" || nextZone === "green") {
+      setZone(nextZone);
+    }
+    if (nextContact === "high" || nextContact === "medium" || nextContact === "low" || nextContact === "none") {
+      setContact(nextContact);
+    }
+    if (nextSymptomsRaw) {
+      const valid = nextSymptomsRaw
+        .split(",")
+        .map((item) => item.trim())
+        .filter((item) => VALID_SYMPTOM_IDS.has(item));
+      if (valid.length > 0) {
+        setSelectedSymptoms(Array.from(new Set(valid)));
+      }
+    }
+    if (nextSos === "1" || nextSos === "true") {
+      setIsSOS(true);
+    }
+    if (nextFrom) {
+      const safeSlug = nextFrom.replace(/[^a-z0-9_-]/gi, "").slice(0, 24);
+      if (safeSlug) {
+        setSourcePlatform(SOURCE_LABELS[safeSlug] ?? safeSlug);
+      }
+    }
+  }, []);
 
   const symptomType = useMemo(() => symptomIdsToSymptomType(selectedSymptoms), [selectedSymptoms]);
   const localPathId = useMemo(
@@ -432,6 +544,7 @@ export default function MasaratPlayground() {
   const renderedPathName = serverResult?.pathName ?? PATH_NAMES[renderedPathId];
   const renderedSymptomType = serverResult?.symptomType ?? symptomType;
   const renderedInsights = renderedPlan.insights;
+  const nextStepHandoff = useMemo(() => getNextStepHandoff(renderedPathId), [renderedPathId]);
 
   const toggleSymptom = (id: string) => {
     setSelectedSymptoms((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
@@ -535,6 +648,11 @@ export default function MasaratPlayground() {
               >
                 التوثيق / Docs
               </a>
+              {sourcePlatform ? (
+                <span className="rounded-lg border border-teal-500/30 bg-teal-500/10 px-2.5 py-1 text-[11px] font-bold text-teal-300">
+                  قادم من: {sourcePlatform}
+                </span>
+              ) : null}
             </div>
           </div>
 
@@ -775,6 +893,31 @@ export default function MasaratPlayground() {
                     ))}
                   </ul>
                 </Card>
+
+                <div className="mt-8 rounded-2xl border border-teal-500/25 bg-teal-500/[0.06] p-6">
+                  <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-teal-400">
+                    {nextStepHandoff.title}
+                  </h3>
+                  <p className="mb-5 text-sm leading-relaxed text-zinc-300">{nextStepHandoff.description}</p>
+                  <div className="flex flex-wrap gap-3">
+                    <a
+                      href={nextStepHandoff.primary.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-xl bg-teal-500 px-4 py-2.5 text-xs font-black text-black transition hover:bg-teal-400"
+                    >
+                      {nextStepHandoff.primary.label}
+                    </a>
+                    <a
+                      href={nextStepHandoff.secondary.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-2.5 text-xs font-bold text-zinc-200 transition hover:border-teal-500/50 hover:text-teal-300"
+                    >
+                      {nextStepHandoff.secondary.label}
+                    </a>
+                  </div>
+                </div>
               </div>
             ) : null}
 
@@ -820,8 +963,25 @@ export default function MasaratPlayground() {
         </div>
       </div>
 
-      <footer className="mt-20 border-t border-zinc-900 py-12 text-center text-[10px] font-black uppercase tracking-[1em] text-zinc-700 opacity-40">
-        محرك مسارات // فلسفة حية
+      <footer className="mt-20 border-t border-zinc-900 py-10 px-4 text-center">
+        <div className="mx-auto max-w-5xl space-y-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-bold text-zinc-400">
+            {ECOSYSTEM_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-teal-400"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+          <p className="text-[10px] font-black uppercase tracking-[0.6em] text-zinc-600">
+            محرك مسارات // جزء من منظومة الرحلة
+          </p>
+        </div>
       </footer>
     </div>
   );
