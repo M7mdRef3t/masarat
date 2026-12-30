@@ -350,7 +350,11 @@ const LogicTrace = ({
       ))}
       <div className="mt-12 rounded-xl border border-dashed border-zinc-800 bg-zinc-950 p-6 text-right">
         <h4 className="mb-4 text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500">تفسير قرار النظام</h4>
-        <p className="text-sm leading-relaxed italic text-zinc-400">{PATH_REASONING[pathId]}</p>
+        <p className="text-sm leading-relaxed italic text-zinc-400">
+          {pathId === "path_protection"
+            ? `المحرك اكتشف [دائرة حمراء + احتكاك ${CONTACT_LABELS[contact]}]. الاستراتيجية: سيادة خارجية عبر المسافة الفورية.`
+            : PATH_REASONING[pathId]}
+        </p>
       </div>
     </div>
   );
