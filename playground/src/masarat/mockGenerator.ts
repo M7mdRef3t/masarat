@@ -37,13 +37,13 @@ export function generateMockPatterns(ring: Ring, symptoms: SymptomType[]): Detec
   if (symptoms.includes("fear")) types.push("boundary");
   if (types.length === 0) types.push("behavioral");
 
-  types.forEach((type) => {
+  types.forEach((type, index) => {
     const examples = MOCK_PATTERNS[type];
     result.push({
       type,
-      examples: [examples[Math.floor(Math.random() * examples.length)]],
-      frequency: Math.floor(Math.random() * 5) + 3,
-      confidence: 0.85 + Math.random() * 0.1,
+      examples: [examples[index % examples.length]],
+      frequency: 4 + (index % 3),
+      confidence: 0.88 + (index % 2) * 0.04,
       description: "نمط مكتشف بناء على السلوكيات المتكررة.",
       severity: ring === "red" ? "high" : ring === "yellow" ? "medium" : "low",
       triggers: ["الضغط النفسي", "غياب الحدود"],

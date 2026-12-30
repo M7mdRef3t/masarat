@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   PATH_DESCRIPTIONS,
   PATH_NAMES,
@@ -526,16 +525,16 @@ export default function MasaratPlayground() {
                 إصدار 2.0 // شفاف
               </span>
               <p className="text-sm font-medium tracking-wide text-zinc-500">مختبر تصميم الأنظمة السيادية</p>
-              <Link
+              <a
                 href="/docs"
                 className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1 text-[11px] font-bold text-zinc-300 transition hover:border-teal-500/50 hover:text-teal-400"
               >
                 التوثيق / Docs
-              </Link>
+              </a>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-1.5">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-1.5">
             <button
               onClick={() => setIsSOS((prev) => !prev)}
               className={`rounded-xl px-4 py-2 text-xs font-black transition-all ${
@@ -545,8 +544,8 @@ export default function MasaratPlayground() {
             >
               صفر الطوارئ
             </button>
-            <div className="h-4 w-px bg-zinc-800" />
-            <div className="scrollbar-hide flex max-w-[300px] gap-1 overflow-x-auto">
+            <div className="hidden h-4 w-px bg-zinc-800 sm:block" />
+            <div className="flex flex-wrap gap-1.5">
               {(MOCK_SCENARIOS as ScenarioSeed[]).map((scenario) => (
                 <button
                   key={scenario.name}
