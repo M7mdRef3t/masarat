@@ -9,7 +9,7 @@
  *   — Internal boundaries (مع النفس)
  */
 
-import type { PathId, ContactLevel, SymptomType, ResolvePathInput } from "./types";
+import type { PathId, SymptomType, ResolvePathInput } from "./types";
 
 // ─── Symptom Classifier ─────────────────────────────────
 

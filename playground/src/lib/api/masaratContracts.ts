@@ -8,8 +8,8 @@ import {
   PATH_NAMES,
   type ContactLevel,
   type Ring,
-} from "@alrehla/masarat";
-import type { DetectedPattern, DynamicRecoveryPlan, PathId, PatternAnalysisResult } from "@alrehla/masarat";
+} from "@/masarat";
+import type { DetectedPattern, DynamicRecoveryPlan, PathId, PatternAnalysisResult } from "@/masarat";
 
 export interface MasaratInferenceRequest {
   personLabel: string;

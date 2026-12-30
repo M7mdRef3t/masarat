@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   PATH_DESCRIPTIONS,
   PATH_NAMES,
@@ -520,11 +521,17 @@ export default function MasaratPlayground() {
             <h1 className="mb-2 text-3xl font-black tracking-tighter text-white">
               معماري <span className="text-teal-500">المسارات</span>
             </h1>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="rounded bg-teal-500/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-teal-500">
                 إصدار 2.0 // شفاف
               </span>
               <p className="text-sm font-medium tracking-wide text-zinc-500">مختبر تصميم الأنظمة السيادية</p>
+              <Link
+                href="/docs"
+                className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1 text-[11px] font-bold text-zinc-300 transition hover:border-teal-500/50 hover:text-teal-400"
+              >
+                التوثيق / Docs
+              </Link>
             </div>
           </div>
 

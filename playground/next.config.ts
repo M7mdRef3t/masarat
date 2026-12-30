@@ -1,10 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   transpilePackages: ["@alrehla/masarat"],
   experimental: {
     externalDir: true,
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/docs",
+        destination: "/docs/index.html",
+      },
+    ];
   },
 };
 
